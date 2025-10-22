@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from utilities import get_api_response, get_all_restaurants
+from db.utilities import get_all_restaurants
 
 app = FastAPI()
 
