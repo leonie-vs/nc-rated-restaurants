@@ -1,4 +1,4 @@
-from connection import connect_to_db, close_db_connection
+from db.connection import connect_to_db, close_db_connection
 import json
 
 
