@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from db.utilities import get_all_restaurants
+from db.utilities import get_all_restaurants, create_restaurant
 
 app = FastAPI()
 
@@ -12,6 +12,12 @@ def get_api():
 @app.get('/restaurants')
 def get_restaurants():
     return {"restaurants": get_all_restaurants()}
+
+# POST /api/restaurants
+@app.post('/api/restaurants')
+def add_new_restaurant(restaurant):
+    return {"restaurant": create_restaurant(restaurant)}
+
 
 
 
