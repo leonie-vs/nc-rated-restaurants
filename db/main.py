@@ -4,7 +4,7 @@ from utilities import get_api_response, get_all_restaurants
 app = FastAPI()
 
 # GET /api
-@app.get('/')
+@app.get('/api')
 def get_api():
     return {"message": "all ok "}
 
