@@ -16,8 +16,6 @@ def get_all_restaurants():
     finally:
         close_db_connection(conn)
 
-print(get_all_restaurants())
-
 # helper function to add a new restaurant
 def create_restaurant(restaurant: Restaurant):
     conn = connect_to_db()
@@ -28,9 +26,11 @@ def create_restaurant(restaurant: Restaurant):
         (:restaurant_name, :area_id, :cuisine, :website)
         """
         restaurant_dict = restaurant.model_dump()
-        result = conn.run(query, **restaurant_dict)
-        return result
+        conn.run(query, **restaurant_dict)
+        return restaurant_dict
     finally:
         close_db_connection(conn)
+
+
 
 

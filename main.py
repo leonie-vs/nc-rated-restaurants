@@ -17,7 +17,7 @@ def get_restaurants():
 # POST /api/restaurants
 @app.post('/api/restaurants')
 def add_new_restaurant(restaurant: Restaurant):
-    return {"restaurant": {create_restaurant(restaurant)}}
+    return {"restaurant": create_restaurant(restaurant)}
 
 
 
