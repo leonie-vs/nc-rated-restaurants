@@ -31,6 +31,18 @@ def create_restaurant(restaurant: Restaurant):
     finally:
         close_db_connection(conn)
 
+# helper function to delete restaurant with passed restaurant_id
+def delete_restaurant(restaurant_id : int):
+    conn = connect_to_db()
+    try:
+        query = """
+        DELETE FROM restaurants 
+        WHERE restaurant_id = :restaurant_id
+        """
+        conn.run(query, restaurant_id=restaurant_id) 
+    finally:
+        close_db_connection(conn)
+
 
 
 
