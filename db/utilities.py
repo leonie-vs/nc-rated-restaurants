@@ -107,5 +107,28 @@ def get_area_details(area_id: int):
     finally:
         close_db_connection(conn)
 
+# model to get all restaurants that have a given string in their name
+def get_restaurants_with_search_term_in_name(search_term: str):
+    conn = connect_to_db()
+    try:
+        query = """
+        SELECT * 
+        FROM restaurants 
+        WHERE restaurants.restaurant_name ILIKE '%' || :search_term || '%';
+        """
+        result = conn.run(query, search_term=search_term)
+        
+        if not result:
+            return None
+        
+        dicts_list = []
+        keys = [c['name'] for c in conn.columns]
+        for restaurant in result:
+            restaurant_dict = {k:v for (k,v) in zip(keys, restaurant)}
+            dicts_list.append(restaurant_dict)
+        return dicts_list
+        
+    finally:
+        close_db_connection(conn)
 
 

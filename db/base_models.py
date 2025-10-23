@@ -8,4 +8,5 @@ class Restaurant(BaseModel):
 
 class UpdateArea(BaseModel):
     area_id: int
+    
 

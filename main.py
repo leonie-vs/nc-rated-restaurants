@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.exceptions import RequestValidationError
 from pg8000.exceptions import DatabaseError
-from db.utilities import get_all_restaurants, create_restaurant, delete_restaurant, change_area_id, get_area_details
+from db.utilities import get_all_restaurants, create_restaurant, delete_restaurant, change_area_id, get_area_details, get_restaurants_with_search_term_in_name
 from db.base_models import Restaurant, UpdateArea
 
 app = FastAPI()
@@ -20,10 +20,15 @@ def get_api():
 
 # GET /api/restaurants
 @app.get('/api/restaurants')
-def get_restaurants():
-    result = get_all_restaurants()
-    if result is None:
-        raise HTTPException(status_code=404, detail="Empty - no restaurants added to server yet.")
+def get_restaurants(search_term: str | None=None):
+    if search_term:
+        result = get_restaurants_with_search_term_in_name(search_term)
+        if not result:
+            raise HTTPException(status_code=404, detail="No matching restaurants found.")
+    else:
+        result = get_all_restaurants()
+        if not result:
+            raise HTTPException(status_code=404, detail="Empty - no restaurants added yet.")
     return {"restaurants": result}
 
 # POST /api/restaurants
@@ -51,7 +56,6 @@ def get_single_area_details(area_id: int):
     if result is None:
         raise HTTPException(status_code=404, detail="Area doesn't exist.")
     return {"area": result}
-
 
 
     
