@@ -1,7 +1,7 @@
 from db.connection import connect_to_db, close_db_connection
-from db.restaurant_class import Restaurant
+from db.base_models import Restaurant
 
-# helper function to retrieve and format all restaurants
+# model to retrieve and format all restaurants
 def get_all_restaurants():
     conn = connect_to_db()
     try:
@@ -10,20 +10,20 @@ def get_all_restaurants():
         dicts_list = []
         keys = [c['name'] for c in conn.columns]
         for restaurant in result:
-            dict = {k:v for (k,v) in zip(keys, restaurant)}
-            dicts_list.append(dict)
+            restaurant_dict = {k:v for (k,v) in zip(keys, restaurant)}
+            dicts_list.append(restaurant_dict)
         return dicts_list
     finally:
         close_db_connection(conn)
 
-# helper function to add a new restaurant
+# model to add a new restaurant
 def create_restaurant(restaurant: Restaurant):
     conn = connect_to_db()
     try:
         query = """
         INSERT INTO restaurants (restaurant_name, area_id, cuisine, website)
         VALUES
-        (:restaurant_name, :area_id, :cuisine, :website)
+        (:restaurant_name, :area_id, :cuisine, :website);
         """
         restaurant_dict = restaurant.model_dump()
         conn.run(query, **restaurant_dict)
@@ -31,18 +31,39 @@ def create_restaurant(restaurant: Restaurant):
     finally:
         close_db_connection(conn)
 
-# helper function to delete restaurant with passed restaurant_id
-def delete_restaurant(restaurant_id : int):
+# model to delete restaurant with passed restaurant_id
+def delete_restaurant(restaurant_id: int):
     conn = connect_to_db()
     try:
         query = """
         DELETE FROM restaurants 
-        WHERE restaurant_id = :restaurant_id
+        WHERE restaurant_id = :restaurant_id;
         """
         conn.run(query, restaurant_id=restaurant_id) 
     finally:
         close_db_connection(conn)
 
+# model to change area_id of a specified restaurant
+def change_area_id(restaurant_id: int, new_area_id: int):
+    conn = connect_to_db()
+    try:
+        query = """
+        UPDATE restaurants SET area_id = :new_area_id
+        WHERE restaurant_id = :restaurant_id
+        RETURNING *;
+        """
+        result = conn.run(query, restaurant_id=restaurant_id, new_area_id=new_area_id)
+
+        if not result:
+            return None
+        
+        row = result[0]
+        keys = [c['name'] for c in conn.columns]
+        updated = {k:v for (k,v) in zip(keys, row)}
+        return updated
+    
+    finally:
+        close_db_connection(conn)
 
 
 
