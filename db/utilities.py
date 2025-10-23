@@ -5,8 +5,22 @@ from db.base_models import Restaurant
 def get_all_restaurants():
     conn = connect_to_db()
     try:
-        query = "SELECT * FROM restaurants;"
+        query = """
+        SELECT 
+            restaurants.restaurant_name, 
+            restaurants.area_id, 
+            restaurants.cuisine, 
+            ROUND(AVG(COALESCE(ratings.rating,0)),2) AS average_rating, 
+            restaurants.website
+        FROM restaurants
+        LEFT JOIN ratings ON restaurants.restaurant_id = ratings.restaurant_id
+        GROUP BY restaurants.restaurant_name, restaurants.area_id, restaurants.cuisine, restaurants.website;
+        """
         result = conn.run(query)
+        
+        if not result:
+            return None
+        
         dicts_list = []
         keys = [c['name'] for c in conn.columns]
         for restaurant in result:

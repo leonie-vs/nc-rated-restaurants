@@ -21,7 +21,10 @@ def get_api():
 # GET /api/restaurants
 @app.get('/api/restaurants')
 def get_restaurants():
-    return {"restaurants": get_all_restaurants()}
+    result = get_all_restaurants()
+    if result is None:
+        raise HTTPException(status_code=404, detail="Empty - no restaurants added to server yet.")
+    return {"restaurants": result}
 
 # POST /api/restaurants
 @app.post('/api/restaurants')
