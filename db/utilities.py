@@ -65,5 +65,33 @@ def change_area_id(restaurant_id: int, new_area_id: int):
     finally:
         close_db_connection(conn)
 
+# model to get details for a specified area
+def get_area_details(area_id: int):
+    conn = connect_to_db()
+    try: 
+        query = """
+        SELECT
+            areas.area_id, 
+            areas.area_name, 
+            COUNT(restaurants.restaurant_id) AS total_restaurants, 
+            ARRAY_AGG(restaurants.restaurant_name) AS restaurants
+        FROM restaurants
+        JOIN areas ON restaurants.area_id = areas.area_id
+        WHERE areas.area_id = :area_id
+        GROUP BY areas.area_id, restaurants.area_id;
+        """
+        result = conn.run(query, area_id=area_id)
+
+        if not result:
+            return None
+        
+        row = result[0]
+        keys = [c['name'] for c in conn.columns]
+        area_dict = {k:v for (k,v) in zip(keys, row)}
+        return area_dict
+
+    finally:
+        close_db_connection(conn)
+
 
 

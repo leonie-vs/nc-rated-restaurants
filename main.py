@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.exceptions import RequestValidationError
 from pg8000.exceptions import DatabaseError
-from db.utilities import get_all_restaurants, create_restaurant, delete_restaurant, change_area_id
+from db.utilities import get_all_restaurants, create_restaurant, delete_restaurant, change_area_id, get_area_details
 from db.base_models import Restaurant, UpdateArea
 
 app = FastAPI()
@@ -40,6 +40,16 @@ def update_single_area_id(restaurant_id: int, update_area: UpdateArea):
     if result is None:
         raise HTTPException(status_code=404, detail="Restaurant doesn't exist.")
     return {"restaurant": result}
+
+# GET /api/areas/:area_id/restaurants
+@app.get('/api/areas/{area_id}/restaurants')
+def get_single_area_details(area_id: int):
+    result = get_area_details(area_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Area doesn't exist.")
+    return {"area": result}
+
+
 
     
 
